@@ -1,5 +1,6 @@
 {
-  "today": "Clockodo · Today %1",
+  "today": "Today %1",
+  "stopwatch": "Stopwatch",
   "unavailable": "Clockodo service unavailable.",
   "bookingUnknown": "Booking outcome unknown. Check the current clock before trying again.",
   "credentialsHelp": "Connect using the API key from Clockodo → Personal data. The key is stored in your system keyring.",
@@ -19,14 +20,13 @@
   "loadLists": "Load customers and services",
   "changeCredentials": "Change credentials",
   "voiceOpen": "Dictate time",
-  "voiceBack": "Back to stopwatch",
   "voiceHelp": "Dictate one completed interval in German. The recording stays on this device.",
   "voiceRecord": "Record",
   "voiceStop": "Stop recording",
   "voiceCancel": "Cancel",
   "voiceManual": "Enter manually",
   "voiceStarting": "Opening microphone …",
-  "recording": "Microphone recording · up to 60 seconds",
+  "recording": "Recording",
   "transcribing": "Transcribing locally …",
   "voiceBusy": "Another Clockodo recording is active.",
   "voiceCaptureFailed": "The microphone could not record.",
@@ -42,6 +42,8 @@
   "voiceBook": "Book time",
   "voiceDiscard": "Discard draft",
   "voiceReviewed": "I checked the timetable",
-  "voiceConnectFirst": "Connect your Clockodo account under Back to stopwatch before booking.",
+  "voiceConnectFirst": "Connect your Clockodo account under Stopwatch before booking.",
+  "voiceDraft": "Draft time entry",
+  "voiceDateLabel": "Date",
   "voiceBookingUnknown": "Booking unconfirmed. Check the Clockodo timetable for the entry."
 }

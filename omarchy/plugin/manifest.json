@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.lutzleh.clockodo",
   "name": "Clockodo",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "LutzLeh",
   "description": "Track Clockodo work time from the Omarchy bar",
   "kinds": ["bar-widget"],

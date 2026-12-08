@@ -23,9 +23,10 @@ ColumnLayout {
     property string feedback: ""
     property bool reviewRequired: false
     property bool draftVisible: false
+    property int recordedSeconds: 0
     readonly property bool processing: capture.running
 
-    spacing: Commons.Style.space(8)
+    spacing: Commons.Style.space(12)
     visible: active
 
     function clearDraft() {
@@ -90,6 +91,8 @@ ColumnLayout {
                 }
                 if (!result || typeof result.event !== "string")
                     return;
+                if (result.event === "recording")
+                    root.recordedSeconds = 0;
                 if (result.event === "recording" || result.event === "transcribing")
                     root.stage = result.event;
                 else if (result.event === "draft")
@@ -105,85 +108,167 @@ ColumnLayout {
         }
     }
 
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.stage === "recording"
+        onTriggered: root.recordedSeconds = Math.min(60, root.recordedSeconds + 1)
+    }
+
     component PlainLabel: Text {
         Layout.fillWidth: true
         textFormat: Text.PlainText
         color: Commons.Color.foreground
         font.family: Commons.Style.font.family
-        font.pixelSize: Commons.Style.font.body
+        font.pixelSize: Math.max(Commons.Style.font.subtitle, Commons.Style.space(14))
         wrapMode: Text.Wrap
     }
 
+    Rectangle {
+        id: recorder
+        Layout.fillWidth: true
+        implicitHeight: recordingControls.implicitHeight + 2 * inset
+        readonly property real inset: Commons.Style.space(14)
+        color: Commons.Style.normalFillFor(Commons.Color.foreground, Commons.Color.accent)
+        border.color: Commons.Color.popups.border
+        radius: Commons.Style.cornerRadius
+
+        ColumnLayout {
+            id: recordingControls
+            width: parent.width - 2 * recorder.inset
+            x: recorder.inset
+            y: recorder.inset
+            spacing: Commons.Style.space(10)
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.stage.length > 0
+                spacing: Commons.Style.space(8)
+                Rectangle {
+                    visible: root.stage === "recording"
+                    implicitWidth: Commons.Style.space(8)
+                    implicitHeight: implicitWidth
+                    radius: width / 2
+                    color: Commons.Color.urgent
+                }
+                PlainLabel { text: catalog.t(root.stage) }
+                PlainLabel {
+                    Layout.fillWidth: false
+                    visible: root.stage === "recording"
+                    text: Model.recordingTimer(root.recordedSeconds)
+                    font.weight: Font.DemiBold
+                }
+            }
+            PlainLabel {
+                visible: root.stage.length === 0 && !root.draftVisible
+                text: catalog.t("voiceHelp")
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                columns: width < Commons.Style.space(310) ? 1 : 2
+                uniformCellWidths: true
+                columnSpacing: Commons.Style.space(8)
+                rowSpacing: Commons.Style.space(8)
+                PanelAction {
+                    Layout.fillWidth: true
+                    primary: true
+                    recording: root.stage === "recording"
+                    text: catalog.t(root.stage === "recording" ? "voiceStop" : "voiceRecord")
+                    enabled: !root.processing || root.stage === "recording"
+                    onClicked: {
+                        if (root.stage === "recording") {
+                            root.stage = "transcribing";
+                            capture.write("stop\n");
+                        } else {
+                            root.feedback = "";
+                            root.stage = "voiceStarting";
+                            capture.running = true;
+                        }
+                    }
+                }
+                PanelAction {
+                    Layout.fillWidth: true
+                    visible: root.processing
+                    text: catalog.t("voiceCancel")
+                    onClicked: {
+                        root.stage = "";
+                        root.feedback = "";
+                        capture.running = false;
+                    }
+                }
+                PanelAction {
+                    Layout.fillWidth: true
+                    visible: !root.draftVisible && !root.processing
+                    text: catalog.t("voiceManual")
+                    onClicked: root.draftVisible = true
+                }
+            }
+        }
+    }
     PlainLabel {
-        text: catalog.t("voiceHelp")
+        visible: text.length > 0
+        text: root.stage || !root.feedback ? "" : catalog.t(root.feedback)
     }
     PlainLabel {
         visible: !root.connected
         text: catalog.t("voiceConnectFirst")
     }
-    RowLayout {
-        Controls.Button {
-            text: catalog.t(root.stage === "recording" ? "voiceStop" : "voiceRecord")
-            enabled: !root.processing || root.stage === "recording"
-            onClicked: {
-                if (root.stage === "recording") {
-                    root.stage = "transcribing";
-                    capture.write("stop\n");
-                } else {
-                    root.feedback = "";
-                    root.stage = "voiceStarting";
-                    capture.running = true;
-                }
-            }
-        }
-        Controls.Button {
-            visible: root.processing
-            text: catalog.t("voiceCancel")
-            onClicked: {
-                root.stage = "";
-                root.feedback = "";
-                capture.running = false;
-            }
-        }
-        Controls.Button {
-            visible: !root.draftVisible && !root.processing
-            text: catalog.t("voiceManual")
-            onClicked: root.draftVisible = true
-        }
-    }
-    PlainLabel {
-        visible: text.length > 0
-        text: root.stage ? catalog.t(root.stage) : root.feedback ? catalog.t(root.feedback) : ""
-    }
     ColumnLayout {
         Layout.fillWidth: true
         visible: root.draftVisible
         enabled: !root.processing
+        spacing: Commons.Style.space(10)
+        PlainLabel {
+            text: catalog.t("voiceDraft")
+            font.weight: Font.DemiBold
+            font.pixelSize: Commons.Style.font.heading
+        }
         PlainLabel {
             visible: root.timezone.length > 0
             text: catalog.t("voiceTimezone").arg(Model.boundedText(root.timezone, 80))
         }
-        RowLayout {
-            Controls.TextField {
-                id: dateField
+        GridLayout {
+            id: period
+            Layout.fillWidth: true
+            columns: width < Commons.Style.space(340) ? 2 : 3
+            columnSpacing: Commons.Style.space(8)
+            rowSpacing: Commons.Style.space(8)
+            ColumnLayout {
                 Layout.fillWidth: true
-                placeholderText: catalog.t("voiceDate")
-                Accessible.name: placeholderText
-                maximumLength: 10
+                Layout.columnSpan: period.columns === 2 ? 2 : 1
+                Layout.preferredWidth: Commons.Style.space(148)
+                PlainLabel { text: catalog.t("voiceDateLabel") }
+                PanelField {
+                    id: dateField
+                    Layout.fillWidth: true
+                    placeholderText: catalog.t("voiceDate")
+                    Accessible.name: placeholderText
+                    maximumLength: 10
+                }
             }
-            Controls.TextField {
-                id: startField
+            ColumnLayout {
+                Layout.fillWidth: true
                 Layout.preferredWidth: Commons.Style.space(95)
-                placeholderText: catalog.t("voiceStart")
-                Accessible.name: placeholderText
-                maximumLength: 5
+                PlainLabel { text: catalog.t("voiceStart") }
+                PanelField {
+                    id: startField
+                    Layout.fillWidth: true
+                    placeholderText: "09:00"
+                    Accessible.name: catalog.t("voiceStart")
+                    maximumLength: 5
+                }
             }
-            Controls.TextField {
-                id: endField
+            ColumnLayout {
+                Layout.fillWidth: true
                 Layout.preferredWidth: Commons.Style.space(95)
-                placeholderText: catalog.t("voiceEnd")
-                Accessible.name: placeholderText
-                maximumLength: 5
+                PlainLabel { text: catalog.t("voiceEnd") }
+                PanelField {
+                    id: endField
+                    Layout.fillWidth: true
+                    placeholderText: "10:00"
+                    Accessible.name: catalog.t("voiceEnd")
+                    maximumLength: 5
+                }
             }
         }
         ChoiceBox {
@@ -205,15 +290,40 @@ ColumnLayout {
             model: [{id: 0, name: catalog.t("service")}].concat(root.services)
             onModelChanged: currentIndex = 0
         }
-        Controls.TextField {
-            id: description
+        Controls.ScrollView {
             Layout.fillWidth: true
-            placeholderText: catalog.t("description")
-            Accessible.name: placeholderText
-            maximumLength: 1000
+            Layout.preferredHeight: Math.min(Commons.Style.space(152),
+                Math.max(Commons.Style.space(82), description.implicitHeight))
+            contentWidth: availableWidth
+            clip: true
+            Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
+            background: Rectangle {
+                color: Commons.Style.controlFill(description.activeFocus, description.hovered,
+                    Commons.Color.foreground, Commons.Color.accent)
+                border.color: description.activeFocus ? Commons.Color.accent : Commons.Color.popups.border
+                radius: Commons.Style.cornerRadius
+            }
+            Controls.TextArea {
+                id: description
+                placeholderText: catalog.t("description")
+                Accessible.name: placeholderText
+                textFormat: TextEdit.PlainText
+                wrapMode: TextEdit.Wrap
+                color: Commons.Color.foreground
+                placeholderTextColor: Commons.Color.foreground
+                selectionColor: Commons.Style.selectionFillFor(Commons.Color.foreground, Commons.Color.accent)
+                selectedTextColor: color
+                font.family: Commons.Style.font.family
+                font.pixelSize: Math.max(Commons.Style.font.subtitle, Commons.Style.space(14))
+                padding: Commons.Style.space(12)
+                background: null
+                onTextChanged: if (length > 1000) remove(1000, length)
+            }
         }
         RowLayout {
-            Controls.Button {
+            PanelAction {
+                Layout.fillWidth: true
+                primary: true
                 text: catalog.t("voiceBook")
                 enabled: root.canBook && !root.reviewRequired
                     && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateField.text)
@@ -226,7 +336,7 @@ ColumnLayout {
                     services_id: service.currentValue, text: description.text.trim()
                 }))
             }
-            Controls.Button {
+            PanelAction {
                 text: catalog.t("voiceDiscard")
                 onClicked: {
                     root.clearDraft();
@@ -235,7 +345,7 @@ ColumnLayout {
             }
         }
     }
-    Controls.Button {
+    PanelAction {
         visible: root.reviewRequired
         text: catalog.t("voiceReviewed")
         onClicked: root.reviewRequired = false

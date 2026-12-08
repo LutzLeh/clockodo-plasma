@@ -14,6 +14,8 @@ assert.equal(model.boundedText(markup, 240), markup);
 assert.equal(model.choices([{id: -1, name: markup}], false).length, 0);
 assert.equal(model.choices(Array(10001), false).length, 0);
 assert.equal(model.duration(markup), "—");
+assert.equal(model.recordingTimer(8), "00:08");
+assert.equal(model.recordingTimer(60), "01:00");
 
 // Each display of API-controlled text forces plain text. The Omarchy bar's
 // shared tooltip receives only the fixed app name.
