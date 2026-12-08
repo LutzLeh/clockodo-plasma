@@ -51,4 +51,17 @@ install -m 644 "$root/omarchy/plugin/manifest.json" "$plugin_dir/"
 
 systemctl --user daemon-reload
 systemctl --user try-restart clockodo-plasma.service
-omarchy bar put "$plugin_id" --section right
+
+widget_is_in_bar() {
+    jq -e --arg id "$plugin_id" '
+      any(.bar.layout[]?[]?; (. == $id) or (.id? == $id))
+    ' "$config_dir/omarchy/shell.json" >/dev/null 2>&1
+}
+
+if ! widget_is_in_bar; then
+    omarchy bar put "$plugin_id" --section right
+    if ! widget_is_in_bar; then
+        printf '%s\n' "The plugin is installed. Run this installer again with the Omarchy bar running." >&2
+        exit 1
+    fi
+fi
