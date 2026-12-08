@@ -26,6 +26,22 @@ the timer. The popup also supports stopping and switching a running booking.
 The bar takes its time from Clockodo, and the popup can turn scheduled network
 sync on or off. With it turned off, refresh manually when needed.
 
+## Dictate completed work
+
+Open **Zeit diktieren** (Dictate time), start the microphone and stop it once
+you have described one completed interval. For example, say “Gestern von neun
+bis zehn Uhr Support für Musterkunde.” Voxtype transcribes the German dictation
+on the computer in local Whisper mode. It uses an already installed
+multilingual `small` or `base` model without changing the regular Voxtype
+settings. PipeWire provides the microphone input. Each clip lasts at most
+60 seconds and is discarded after processing or cancellation.
+
+Review the draft, choose or correct the customer, project and service, and
+click **Buchen** (Book time). Only this confirmation sends the structured
+entry and its description to Clockodo. The form shows the Clockodo time zone
+if available. Verify the date for a recording without an explicit date.
+Overnight work, multiple tasks and breaks need separate drafts.
+
 Fresh installations require connecting a Clockodo account before they can read
 or book time. The upstream screen-lock reminder depends on the desktop emitting
 `org.freedesktop.ScreenSaver.ActiveChanged`, which is not part of this port.

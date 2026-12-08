@@ -17,7 +17,7 @@ assert.equal(model.duration(markup), "—");
 
 // Each display of API-controlled text forces plain text. The Omarchy bar's
 // shared tooltip receives only the fixed app name.
-const widget = read("Clockodo.qml");
+const widget = read("ClockodoWidget.qml");
 const picker = read("ChoiceBox.qml");
 assert.match(widget, /component Copy: Text \{[^}]*textFormat: Text\.PlainText/);
 assert.match(widget, /Copy \{[^}]*text: Model\.boundedText\(root\.snapshot\.running/);
@@ -25,3 +25,9 @@ assert.match(widget, /Copy \{[^}]*text: root\.notice\.key/);
 assert.match(widget, /tooltipText: "Clockodo"/);
 assert.match(picker, /text: root\.displayText\s+textFormat: Text\.PlainText/);
 assert.match(picker, /text: modelData\.name\s+textFormat: Text\.PlainText/);
+const voice = read("VoiceEntry.qml");
+assert.match(voice, /component PlainLabel: Text \{[^}]*textFormat: Text\.PlainText/);
+assert.match(voice, /PlainLabel \{[^}]*text: catalog\.t\("voiceTimezone"\)\.arg\(Model\.boundedText/);
+assert.equal(model.uniqueMention("Arbeit für Müster-Firma", [{id: 42, name: "Muster Firma"}]).id, 42);
+assert.equal(model.uniqueMention("Projekt Alt und Neu", [{name: "Alt"}, {name: "Neu"}]), null);
+assert.equal(model.uniqueMention("Projekt Alternativ", [{name: "Alt"}]), null);

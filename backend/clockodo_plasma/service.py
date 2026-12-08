@@ -35,6 +35,7 @@ from .messages import LANGUAGES, SYSTEM, resolve_language, set_language, t
 from .secret_store import Credentials, SecretLocked, SecretStore, SecretUnavailable
 from .state import RunningInfo, State, Status
 from .time_calculator import day_bounds, work_seconds
+from .voice_draft import booking_times
 
 log = logging.getLogger(__name__)
 
@@ -850,6 +851,46 @@ class Service:
         if result.additional_message:
             messages.append(t("clockodo_note", detail=result.additional_message))
         return self._result(True, " ".join(messages))
+
+    async def create_time_entry(self, draft: dict[str, Any]) -> dict[str, Any]:
+        """Create a confirmed, completed interval without using the running clock API."""
+        if self._action_lock.locked():
+            return self._result(False, t("busy"))
+        async with self._action_lock:
+            refused = await self._begin_action()
+            if refused:
+                return refused
+            try:
+                since, until = booking_times(
+                    draft["date"], draft["start"], draft["end"], self.day_tz()
+                )
+                context = Context.from_dict(draft)
+                if until > self.clock.now() or len(context.text or "") > 1000:
+                    raise ValueError
+            except (KeyError, TypeError, ValueError, OverflowError):
+                return self._result(False, t("manual_invalid"))
+            self.state.action_pending = True
+            self.publish()
+            try:
+                await self.ensure_contexts()
+                problem = self.validate_context(context)
+                if problem:
+                    return self._result(False, t("invalid_context", detail=problem))
+                await self.client.create_time_entry(context, since, until)
+            except api.WriteOutcomeUnknown:
+                return {**self._result(False, t("manual_unknown")), "outcome_unknown": True}
+            except api.NetworkError:
+                return self._result(False, t("network_nothing_booked"))
+            except api.AuthError:
+                self._set_status(Status.AUTH_FAILED, t("auth_failed"))
+                return self._result(False, t("auth_failed"))
+            except api.ApiError as exc:
+                return self._result(False, t("server_error", detail=exc.message))
+            finally:
+                self.state.action_pending = False
+                self.publish()
+                self.request_sync()
+            return self._result(True, t("manual_created"))
 
     # ------------------------------------------------------------------ credentials & settings
 

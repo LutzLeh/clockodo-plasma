@@ -353,6 +353,20 @@ class ClockodoClient:
     async def stop_clock(self, entry_id: int) -> ClockStatus:
         return ClockStatus.from_api(await self._write("DELETE", f"/v2/clock/{int(entry_id)}"))
 
+    async def create_time_entry(self, context: Context, since: datetime, until: datetime) -> None:
+        body = {
+            **context.to_body(),
+            "time_since": since.isoformat(),
+            "time_until": until.isoformat(),
+        }
+        try:
+            data = await self._write("POST", "/v2/entries", body)
+            entry_id = data["entry"]["id"]
+        except (KeyError, TypeError, ValueError):
+            raise WriteOutcomeUnknown("unconfirmed entry response") from None
+        if not isinstance(entry_id, int) or entry_id <= 0:
+            raise WriteOutcomeUnknown("unconfirmed entry ID")
+
     async def get_work_intervals(self, day: date, users_id: int) -> list[Interval]:
         params = {
             "date_since": day.isoformat(),

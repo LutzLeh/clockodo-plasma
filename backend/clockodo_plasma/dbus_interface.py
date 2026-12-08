@@ -72,6 +72,10 @@ class ClockodoInterface(ServiceInterface):
         return _dumps(await self.service.start(_loads(context)))
 
     @method()
+    async def CreateTimeEntry(self, draft: "s") -> "s":  # noqa: F821, UP037
+        return _dumps(await self.service.create_time_entry(_loads(draft)))
+
+    @method()
     async def Stop(self, entry_id: "s") -> "s":  # noqa: F821, UP037
         try:
             entry = int(entry_id)

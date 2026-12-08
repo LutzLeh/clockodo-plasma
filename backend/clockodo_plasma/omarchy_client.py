@@ -16,6 +16,7 @@ METHODS = {
     "ListContexts": 0,
     "Refresh": 0,
     "Start": 1,
+    "CreateTimeEntry": 1,
     "Stop": 1,
     "Switch": 2,
     "SetCredentials": 2,

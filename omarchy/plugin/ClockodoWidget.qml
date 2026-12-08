@@ -19,6 +19,7 @@ BarWidget {
     property bool opened: false
     property bool serviceOnline: false
     property bool editingCredentials: false
+    property bool voiceMode: false
     property var snapshot: ({})
     property var customers: []
     property var projects: []
@@ -46,6 +47,7 @@ BarWidget {
     function close() {
         opened = false;
         editingCredentials = false;
+        voiceMode = false;
         if (popup.loadedContent)
             popup.loadedContent.clearCredentials();
     }
@@ -74,9 +76,12 @@ BarWidget {
     }
 
     function receive(method, result) {
+        if (method === "CreateTimeEntry" && popup.loadedContent)
+            popup.loadedContent.completeBooking(result);
         if (result.transport_error) {
-            const booking = ["Start", "Stop", "Switch"].includes(method);
-            notice = {key: booking ? "bookingUnknown" : "unavailable"};
+            const stopwatch = ["Start", "Stop", "Switch"].includes(method);
+            notice = {key: method === "CreateTimeEntry" ? "voiceBookingUnknown"
+                : stopwatch ? "bookingUnknown" : "unavailable"};
         } else if (method === "ListContexts" && result.ok) {
             customers = Model.choices(result.customers, false);
             projects = Model.choices(result.projects, true);
@@ -142,12 +147,17 @@ BarWidget {
     Commons.ShellIpc {
         target: root.moduleName
         function open(): void { root.open(); }
+        function openVoice(): void {
+            root.open();
+            root.voiceMode = root.opened;
+        }
         function close(): void { root.close(); }
         function diagnostic(): string {
             return JSON.stringify({
                 state: root.serviceOnline ? root.snapshot.status : "unavailable",
                 opened: root.opened,
-                formLoaded: !!popup.loadedContent
+                formLoaded: !!popup.loadedContent,
+                voiceOpen: root.opened && root.voiceMode
             });
         }
     }
@@ -186,6 +196,9 @@ BarWidget {
                 email.clear();
                 apiKey.clear();
             }
+            function completeBooking(result) {
+                voiceEntry.bookingResult(result);
+            }
 
             component Copy: Text {
                 Layout.fillWidth: true
@@ -212,13 +225,36 @@ BarWidget {
                         : Model.boundedText(root.snapshot.error, 500))
                 }
                 Copy {
-                    visible: root.tracking
+                    visible: root.tracking && !root.voiceMode
                     text: Model.boundedText(root.snapshot.running?.label, 240)
+                }
+                Controls.Button {
+                    text: strings.t(root.voiceMode ? "voiceBack" : "voiceOpen")
+                    onClicked: {
+                        root.voiceMode = !root.voiceMode;
+                        if (root.voiceMode)
+                            form.clearCredentials();
+                    }
+                }
+                VoiceEntry {
+                    id: voiceEntry
+                    Layout.fillWidth: true
+                    active: root.opened && root.voiceMode
+                    python: root.python
+                    connected: root.connected
+                    canBook: root.connected && !root.busy
+                    timezone: Model.boundedText(root.snapshot.timezone, 80)
+                    customers: root.customers
+                    projects: root.projects
+                    services: root.services
+                    catalog: strings
+                    onBookingRequested: draft => root.dispatch("CreateTimeEntry", [draft])
                 }
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    visible: root.serviceOnline && (!root.connected || root.editingCredentials)
+                    visible: !root.voiceMode && root.serviceOnline
+                        && (!root.connected || root.editingCredentials)
                     Copy { text: strings.t("credentialsHelp") }
                     Controls.TextField {
                         id: email
@@ -257,7 +293,7 @@ BarWidget {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    visible: root.connected && !root.editingCredentials
+                    visible: !root.voiceMode && root.connected && !root.editingCredentials
 
                     ChoiceBox {
                         id: customer

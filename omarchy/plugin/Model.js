@@ -23,3 +23,17 @@ function duration(seconds) {
     const minutes = Math.floor(seconds / 60);
     return String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
 }
+
+function words(value) {
+    return value.normalize("NFKD").toLowerCase().replace(/ß/g, "ss")
+        .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function uniqueMention(text, items) {
+    const transcript = " " + words(text) + " ";
+    const matches = items.filter(item => {
+        const name = words(item.name);
+        return name.length >= 2 && transcript.includes(" " + name + " ");
+    });
+    return matches.length === 1 ? matches[0] : null;
+}

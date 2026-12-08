@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "id": "io.github.lutzleh.clockodo",
   "name": "Clockodo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "LutzLeh",
   "description": "Track Clockodo work time from the Omarchy bar",
   "kinds": ["bar-widget"],
-  "entryPoints": {"barWidget": "Clockodo.qml"},
+  "entryPoints": {"barWidget": "ClockodoWidget.qml"},
   "barWidget": {
     "displayName": "Clockodo",
     "description": "Daily work time and project stopwatch",

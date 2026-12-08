@@ -11,6 +11,18 @@ from __future__ import annotations
 import os
 
 MESSAGES: dict[str, dict[str, str]] = {
+    "manual_invalid": {
+        "de": "Prüfe Datum, Uhrzeiten und Beschreibung. Die Zeit muss beendet und eindeutig sein.",
+        "en": "Check the date and times. The interval must be completed and unambiguous.",
+    },
+    "manual_unknown": {
+        "de": "Buchung unbestätigt. Prüfe den Eintrag in der Clockodo-Stundentafel.",
+        "en": "Booking unconfirmed. Check the Clockodo timetable for the entry.",
+    },
+    "manual_created": {
+        "de": "Zeiteintrag gebucht.",
+        "en": "Time entry booked.",
+    },
     "not_configured": {
         "en": "Please enter your Clockodo e-mail and API key.",
         "de": "Bitte Clockodo-E-Mail und API-Key eingeben.",
