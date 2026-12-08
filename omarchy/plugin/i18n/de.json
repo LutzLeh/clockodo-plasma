@@ -1,0 +1,21 @@
+{
+  "today": "Clockodo · Heute %1",
+  "unavailable": "Clockodo-Dienst nicht erreichbar.",
+  "bookingUnknown": "Buchungsstatus unklar. Prüfe vor einem erneuten Versuch die laufende Stoppuhr.",
+  "credentialsHelp": "Verbinde dein Konto mit dem API-Schlüssel aus Clockodo → Persönliche Daten. Der Schlüssel wird im Systemschlüsselbund gespeichert.",
+  "email": "Clockodo-E-Mail",
+  "apiKey": "API-Schlüssel",
+  "connect": "Verbinden",
+  "unlock": "Schlüsselbund entsperren",
+  "customer": "Kunden auswählen",
+  "project": "Ohne Projekt",
+  "service": "Leistung auswählen",
+  "description": "Beschreibung (optional)",
+  "start": "Starten",
+  "stop": "Stoppen",
+  "switch": "Projekt wechseln",
+  "refresh": "Aktualisieren",
+  "polling": "Jede Minute mit Clockodo synchronisieren",
+  "loadLists": "Kunden und Leistungen laden",
+  "changeCredentials": "Zugangsdaten ändern"
+}

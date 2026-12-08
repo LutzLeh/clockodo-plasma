@@ -1,6 +1,8 @@
 # Clockodo Plasma
 
 Unofficial KDE Plasma 6 panel widget for [Clockodo](https://www.clockodo.com/) time tracking.
+
+This fork adds an [Omarchy widget for Hyprland](omarchy/README.md).
 It shows today's work time (`HH:MM`) in the panel – green while the clock runs, orange while it is
 stopped, red over the daily target. A click opens a popup to start, stop or switch the clock with
 an explicitly chosen customer › project › service; Ctrl + click, a middle click or the context

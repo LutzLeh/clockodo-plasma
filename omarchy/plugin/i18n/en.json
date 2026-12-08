@@ -1,0 +1,21 @@
+{
+  "today": "Clockodo · Today %1",
+  "unavailable": "Clockodo service unavailable.",
+  "bookingUnknown": "Booking outcome unknown. Check the current clock before trying again.",
+  "credentialsHelp": "Connect using the API key from Clockodo → Personal data. The key is stored in your system keyring.",
+  "email": "Clockodo email",
+  "apiKey": "API key",
+  "connect": "Connect",
+  "unlock": "Unlock keyring",
+  "customer": "Choose customer",
+  "project": "No project",
+  "service": "Choose service",
+  "description": "Description (optional)",
+  "start": "Start",
+  "stop": "Stop",
+  "switch": "Switch project",
+  "refresh": "Refresh",
+  "polling": "Sync with Clockodo every minute",
+  "loadLists": "Load customers and services",
+  "changeCredentials": "Change credentials"
+}
